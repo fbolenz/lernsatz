@@ -1,10 +1,11 @@
 name: Lernsatz
 on:
   workflow_dispatch:
-  schedule:            # UTC; Berlin = +1 h (Winter) / +2 h (Sommer)
-    - cron: "17 9 * * *"   # 10:17 / 11:17
-    - cron: "47 13 * * *"  # 14:47 / 15:47
-    - cron: "37 17 * * *"  # 18:37 / 19:37
+    inputs:
+      auto:
+        description: "Vom Zeitgeber gesetzt; von Hand leer lassen"
+        required: false
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -13,8 +14,14 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
-      - run: python3 senden.py
-        env:
+      - env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          SLOT: ${{ github.event.schedule == '17 9 * * *' && '0' || github.event.schedule == '47 13 * * *' && '1' || github.event.schedule == '37 17 * * *' && '2' || '' }}
+          AUTO: ${{ inputs.auto }}
+        run: |
+          if [ "$AUTO" = "ja" ]; then
+            H=$(TZ=Europe/Berlin date +%-H)
+            if [ "$H" -lt 13 ]; then SLOT=0; elif [ "$H" -lt 17 ]; then SLOT=1; else SLOT=2; fi
+            export SLOT
+          fi
+          python3 senden.py
