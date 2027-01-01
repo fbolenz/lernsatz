@@ -4,7 +4,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 ORDNER = Path(__file__).parent
-START = dt.date(2026, 12, 23)
+START = dt.date(2027, 1, 2)
 PRO_TAG = 3
 FRUEHESTENS, SPAETESTENS = 7, 23  # Berliner Uhrzeit
 MARKE = re.compile(r"\{([^{}|]+)(?:\|([^{}]+))?\}")
